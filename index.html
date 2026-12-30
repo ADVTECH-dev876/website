@@ -3,46 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>skillerstech · build · scale · innovate</title>
+    <title>skillerstech · 3D · build · scale · innovate</title>
     <meta name="description" content="skillerstech is a full‑stack technology startup. We combine AI, cloud, logistics, and compelling copy to turn ambitious ideas into market‑leading products.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <style>
-        /* ... (keeping all existing styles, same as before) ... */
         * { margin: 0; padding: 0; box-sizing: border-box; }
         :root {
-            --red: #e63946;
-            --light: #f1faee;
-            --mint: #a8dadc;
-            --ocean: #457b9d;
-            --deep: #1d3557;
+            --bg-dark: #000814;
+            --bg-mid: #001d3d;
+            --accent-blue: #003566;
+            --gold: #ffc300;
+            --gold-light: #ffd60a;
             --white: #ffffff;
             --radius-lg: 2rem;
             --radius-md: 1.5rem;
             --radius-sm: 1rem;
-            --shadow: 0 25px 40px -12px rgba(29, 53, 87, 0.25);
+            --shadow: 0 25px 40px -12px rgba(0, 29, 61, 0.6);
             --transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         }
         body {
             font-family: 'Inter', sans-serif;
-            background: var(--light);
-            color: var(--deep);
+            background: var(--bg-dark);
+            color: var(--white);
             line-height: 1.6;
+            overflow-x: hidden;
         }
         h1, h2, h3, h4 {
             font-family: 'Space Grotesk', sans-serif;
             font-weight: 600;
             letter-spacing: -0.02em;
         }
+        #canvas-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -3;
+            pointer-events: none;
+        }
         .bg-grid {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
             background-image: 
-                radial-gradient(circle at 20% 30%, rgba(69, 123, 157, 0.08) 0%, transparent 30%),
-                radial-gradient(circle at 80% 70%, rgba(168, 218, 220, 0.1) 0%, transparent 35%),
-                repeating-linear-gradient(45deg, rgba(230, 57, 70, 0.02) 0px, rgba(230, 57, 70, 0.02) 2px, transparent 2px, transparent 12px);
+                radial-gradient(circle at 20% 30%, rgba(0, 53, 102, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 195, 0, 0.05) 0%, transparent 40%),
+                repeating-linear-gradient(45deg, rgba(255, 195, 0, 0.02) 0px, rgba(255, 195, 0, 0.02) 2px, transparent 2px, transparent 12px);
             pointer-events: none;
             z-index: -2;
         }
@@ -50,7 +60,7 @@
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
             background: url('https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1974&q=80') center/cover no-repeat;
-            opacity: 0.02;
+            opacity: 0.03;
             z-index: -1;
             pointer-events: none;
         }
@@ -59,27 +69,30 @@
             position: sticky;
             top: 0;
             width: 100%;
-            background: rgba(241, 250, 238, 0.92);
+            background: rgba(0, 8, 20, 0.92);
             backdrop-filter: blur(16px);
             z-index: 100;
-            border-bottom: 3px solid var(--red);
-            box-shadow: 0 8px 20px -10px rgba(29, 53, 87, 0.2);
+            border-bottom: 3px solid var(--gold);
+            box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.8);
         }
         .header-content { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
         .logo {
             font-size: 2.2rem;
             font-weight: 800;
             font-family: 'Space Grotesk', sans-serif;
-            background: linear-gradient(145deg, var(--red), var(--ocean));
+            background: linear-gradient(145deg, var(--gold), var(--gold-light));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             text-decoration: none;
+            transition: transform 0.3s ease;
+            display: inline-block;
         }
+        .logo:hover { transform: scale(1.05) rotate(-2deg); }
         .nav-list { display: flex; list-style: none; gap: 2.5rem; }
         .nav-link {
             text-decoration: none;
             font-weight: 600;
-            color: var(--deep);
+            color: var(--white);
             position: relative;
             padding-bottom: 0.25rem;
             transition: var(--transition);
@@ -87,48 +100,47 @@
         .nav-link::after {
             content: '';
             position: absolute;
-            bottom: -4px;
-            left: 0;
-            width: 0;
-            height: 3px;
-            background: var(--red);
+            bottom: -4px; left: 0;
+            width: 0; height: 3px;
+            background: var(--gold);
             border-radius: 4px;
             transition: var(--transition);
         }
-        .nav-link:hover { color: var(--red); }
+        .nav-link:hover { color: var(--gold); }
         .nav-link:hover::after { width: 100%; }
-        .nav-link.active { color: var(--red); font-weight: 700; }
-        .nav-link.active::after { width: 100%; background: var(--red); }
-        .mobile-menu-btn { display: none; background: none; border: none; font-size: 1.8rem; color: var(--deep); cursor: pointer; }
+        .nav-link.active { color: var(--gold); font-weight: 700; }
+        .nav-link.active::after { width: 100%; background: var(--gold); }
+        .mobile-menu-btn { display: none; background: none; border: none; font-size: 1.8rem; color: var(--white); cursor: pointer; }
         .page-section { padding: 5rem 0; position: relative; scroll-margin-top: 5rem; }
         .page-header { text-align: center; margin-bottom: 4rem; }
-        .page-header h2 { font-size: 3.5rem; color: var(--deep); line-height: 1.2; }
+        .page-header h2 { font-size: 3.5rem; color: var(--white); line-height: 1.2; }
         .page-header h2 span {
-            color: var(--red);
-            background: linear-gradient(145deg, var(--red), var(--ocean));
+            background: linear-gradient(145deg, var(--gold), var(--gold-light));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            display: inline-block;
         }
-        .page-header p { font-size: 1.25rem; max-width: 700px; margin: 1rem auto 0; color: var(--deep); opacity: 0.8; }
+        .page-header p { font-size: 1.25rem; max-width: 700px; margin: 1rem auto 0; color: rgba(255, 255, 255, 0.8); }
         .section-title {
             font-size: 2.8rem;
             margin-bottom: 2rem;
             font-weight: 700;
             display: inline-block;
-            border-bottom: 5px solid var(--red);
+            border-bottom: 5px solid var(--gold);
             padding-bottom: 0.5rem;
+            color: var(--white);
         }
         .grid-2, .grid-3, .grid-4 { display: grid; gap: 2rem; }
         .grid-2 { grid-template-columns: repeat(2, 1fr); }
         .grid-3 { grid-template-columns: repeat(3, 1fr); }
         .grid-4 { grid-template-columns: repeat(4, 1fr); }
         .card {
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(0, 29, 61, 0.8);
             backdrop-filter: blur(8px);
             border-radius: var(--radius-md);
             padding: 2rem;
             box-shadow: var(--shadow);
-            border: 1px solid var(--mint);
+            border: 1px solid var(--accent-blue);
             transition: var(--transition);
             position: relative;
             overflow: hidden;
@@ -136,89 +148,94 @@
         .card::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 6px;
-            height: 100%;
-            background: linear-gradient(180deg, var(--red), var(--ocean));
+            top: 0; left: 0;
+            width: 6px; height: 100%;
+            background: linear-gradient(180deg, var(--gold), var(--gold-light));
         }
         .card:hover {
-            transform: translateY(-10px);
-            border-color: var(--red);
-            box-shadow: 0 35px 45px -15px rgba(230, 57, 70, 0.25);
+            transform: translateY(-10px) rotateX(2deg) rotateY(2deg);
+            border-color: var(--gold);
+            box-shadow: 0 35px 45px -15px rgba(255, 195, 0, 0.2);
         }
         .card-icon {
-            width: 3.5rem;
-            height: 3.5rem;
-            background: linear-gradient(145deg, var(--mint), var(--ocean));
+            width: 3.5rem; height: 3.5rem;
+            background: linear-gradient(145deg, var(--accent-blue), var(--gold));
             border-radius: 1.2rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            display: flex; align-items: center; justify-content: center;
             margin-bottom: 1.5rem;
-            color: white;
+            color: var(--white);
+            transition: transform 0.3s ease;
         }
-        .card h3 { font-size: 1.6rem; margin-bottom: 0.75rem; }
-        .card p { color: var(--deep); opacity: 0.8; margin-bottom: 1.2rem; }
+        .card:hover .card-icon { transform: scale(1.1) rotate(5deg); }
+        .card h3 { font-size: 1.6rem; margin-bottom: 0.75rem; color: var(--gold-light); }
+        .card p { color: rgba(255, 255, 255, 0.8); margin-bottom: 1.2rem; }
         .feature-tag {
             display: inline-block;
-            background: var(--mint);
-            color: var(--deep);
+            background: rgba(0, 53, 102, 0.8);
+            color: var(--gold-light);
             border-radius: 40px;
             padding: 0.3rem 1.2rem;
             font-size: 0.85rem;
             font-weight: 600;
             margin-right: 0.5rem;
             margin-bottom: 0.5rem;
-            border: 1px solid var(--ocean);
+            border: 1px solid var(--gold);
         }
         .story-block {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 3rem;
             align-items: center;
-            background: var(--light);
+            background: rgba(0, 29, 61, 0.6);
             border-radius: var(--radius-lg);
             padding: 3rem;
-            border: 2px solid var(--mint);
+            border: 2px solid var(--accent-blue);
+            transition: transform 0.4s ease;
         }
+        .story-block:hover { transform: scale(1.01); }
         .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
         .stat-item {
-            background: white;
+            background: rgba(0, 29, 61, 0.9);
             padding: 2rem;
             border-radius: var(--radius-sm);
             text-align: center;
-            border: 1px solid var(--mint);
+            border: 1px solid var(--accent-blue);
+            transition: all 0.3s ease;
         }
-        .stat-number { font-size: 3rem; font-weight: 800; color: var(--red); font-family: 'Space Grotesk'; }
+        .stat-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px -10px rgba(255, 195, 0, 0.3);
+            border-color: var(--gold);
+        }
+        .stat-number { font-size: 3rem; font-weight: 800; color: var(--gold); font-family: 'Space Grotesk'; }
         .process-steps { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; margin-top: 2rem; }
         .step {
             flex: 1 1 200px;
-            background: var(--light);
+            background: rgba(0, 29, 61, 0.7);
             border-radius: var(--radius-md);
             padding: 2rem 1.5rem;
-            border: 2px dashed var(--mint);
+            border: 2px dashed var(--accent-blue);
             text-align: center;
+            transition: all 0.3s ease;
         }
+        .step:hover { border-color: var(--gold); transform: translateY(-8px); }
         .step-num {
-            background: var(--red);
-            color: white;
-            width: 3rem;
-            height: 3rem;
+            background: var(--gold);
+            color: var(--bg-dark);
+            width: 3rem; height: 3rem;
             border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            display: flex; align-items: center; justify-content: center;
             margin: 0 auto 1.5rem;
-            font-weight: 700;
-            font-size: 1.5rem;
-            border: 3px solid var(--mint);
+            font-weight: 700; font-size: 1.5rem;
+            border: 3px solid var(--accent-blue);
+            transition: transform 0.3s ease;
         }
+        .step:hover .step-num { transform: scale(1.1) rotate(5deg); }
         .project-card {
-            background: white;
+            background: rgba(0, 29, 61, 0.9);
             border-radius: var(--radius-md);
             overflow: hidden;
-            border: 1px solid var(--mint);
+            border: 1px solid var(--accent-blue);
             transition: var(--transition);
             cursor: pointer;
             text-decoration: none;
@@ -226,97 +243,98 @@
             color: inherit;
         }
         .project-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 20px 30px -12px rgba(29, 53, 87, 0.3);
-            border-color: var(--red);
+            transform: translateY(-8px) rotateX(3deg);
+            box-shadow: 0 20px 30px -12px rgba(255, 195, 0, 0.2);
+            border-color: var(--gold);
         }
         .project-img {
             height: 200px;
-            background: linear-gradient(135deg, var(--red), var(--ocean));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
+            background: linear-gradient(135deg, var(--accent-blue), var(--gold));
+            display: flex; align-items: center; justify-content: center;
+            color: var(--white);
             transition: transform 0.4s ease;
         }
         .project-card:hover .project-img { transform: scale(1.02); }
         .project-content { padding: 1.8rem; }
         .project-tag {
             display: inline-block;
-            background: var(--mint);
+            background: rgba(0, 53, 102, 0.9);
             border-radius: 40px;
             padding: 0.2rem 1rem;
             font-size: 0.75rem;
             font-weight: 600;
             margin-bottom: 0.8rem;
-            color: var(--deep);
+            color: var(--gold-light);
+            border: 1px solid var(--gold);
         }
-        .project-card h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .project-card h3 { font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--gold-light); }
         .founder-section {
-            background: linear-gradient(145deg, var(--light), rgba(168, 218, 220, 0.3));
+            background: linear-gradient(145deg, rgba(0, 29, 61, 0.8), rgba(0, 53, 102, 0.4));
             border-radius: var(--radius-lg);
             padding: 3rem;
             text-align: center;
-            border: 2px solid var(--mint);
+            border: 2px solid var(--accent-blue);
+            transition: transform 0.4s ease;
         }
+        .founder-section:hover { transform: scale(1.01); }
         .founder-name {
             font-size: 3rem;
             font-weight: 800;
-            background: linear-gradient(145deg, var(--red), var(--ocean));
+            background: linear-gradient(145deg, var(--gold), var(--gold-light));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
         .blog-card {
-            background: white;
+            background: rgba(0, 29, 61, 0.9);
             border-radius: var(--radius-md);
             overflow: hidden;
-            border: 1px solid var(--mint);
+            border: 1px solid var(--accent-blue);
             transition: var(--transition);
             text-decoration: none;
             display: block;
             color: inherit;
         }
         .blog-card:hover {
-            transform: translateY(-6px);
+            transform: translateY(-6px) rotateY(2deg);
             box-shadow: var(--shadow);
-            border-color: var(--red);
+            border-color: var(--gold);
         }
         .blog-img {
             height: 200px;
-            background: linear-gradient(145deg, var(--mint), var(--ocean));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
+            background: linear-gradient(145deg, var(--accent-blue), var(--gold));
+            display: flex; align-items: center; justify-content: center;
+            color: var(--white);
         }
         .blog-content { padding: 1.8rem; }
-        .blog-meta { color: var(--red); font-weight: 600; margin-bottom: 0.5rem; }
+        .blog-meta { color: var(--gold); font-weight: 600; margin-bottom: 0.5rem; }
         .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
         .form-card {
-            background: white;
+            background: rgba(0, 29, 61, 0.9);
             border-radius: var(--radius-lg);
             padding: 2.5rem;
-            border: 2px solid var(--mint);
+            border: 2px solid var(--accent-blue);
         }
         .input-group { margin-bottom: 1.5rem; }
         .input-group input, .input-group textarea {
             width: 100%;
             padding: 1rem 1.5rem;
-            border: 2px solid var(--mint);
+            border: 2px solid var(--accent-blue);
             border-radius: 60px;
             font-size: 1rem;
-            background: var(--light);
+            background: rgba(0, 8, 20, 0.8);
+            color: var(--white);
             transition: var(--transition);
         }
         .input-group textarea { border-radius: 30px; resize: vertical; min-height: 120px; }
         .input-group input:focus, .input-group textarea:focus {
             outline: none;
-            border-color: var(--red);
-            box-shadow: 0 0 0 4px rgba(230, 57, 70, 0.1);
+            border-color: var(--gold);
+            box-shadow: 0 0 0 4px rgba(255, 195, 0, 0.15);
+            transform: scale(1.01);
         }
         .btn {
-            background: var(--red);
-            color: white;
+            background: var(--gold);
+            color: var(--bg-dark);
             border: none;
             padding: 1rem 2.5rem;
             border-radius: 60px;
@@ -324,74 +342,76 @@
             font-size: 1.1rem;
             cursor: pointer;
             transition: var(--transition);
-            box-shadow: 0 8px 16px -6px var(--red);
+            box-shadow: 0 8px 16px -6px rgba(255, 195, 0, 0.4);
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
         }
         .btn:hover {
-            background: var(--deep);
-            transform: translateY(-3px);
-            box-shadow: 0 16px 24px -8px var(--deep);
+            background: var(--gold-light);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 16px 24px -8px rgba(255, 215, 10, 0.5);
         }
+        .btn-outline {
+            background: transparent;
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            box-shadow: none;
+        }
+        .btn-outline:hover { background: var(--gold); color: var(--bg-dark); }
         .info-card {
-            background: var(--light);
+            background: rgba(0, 29, 61, 0.8);
             border-radius: var(--radius-lg);
             padding: 2.5rem;
-            border: 2px solid var(--mint);
+            border: 2px solid var(--accent-blue);
         }
         .info-item { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
         .info-icon {
-            width: 3rem;
-            height: 3rem;
-            background: var(--mint);
+            width: 3rem; height: 3rem;
+            background: rgba(0, 53, 102, 0.8);
             border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--deep);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--gold);
+            border: 1px solid var(--gold);
         }
         .footer {
-            background: var(--deep);
-            color: var(--light);
+            background: var(--bg-mid);
+            color: var(--white);
             padding: 4rem 0 1.5rem;
-            border-top: 6px solid var(--red);
+            border-top: 6px solid var(--gold);
         }
         .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2.5rem; margin-bottom: 3rem; }
         .footer a {
-            color: var(--mint);
+            color: rgba(255, 255, 255, 0.7);
             text-decoration: none;
             transition: var(--transition);
             display: inline-block;
             margin-bottom: 0.5rem;
         }
-        .footer a:hover { color: var(--red); transform: translateX(4px); }
-        .social-links { display: flex; gap: 1rem; margin-top: 1.5rem; }
+        .footer a:hover { color: var(--gold); transform: translateX(4px); }
+        .social-links { display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
         .social-links a {
-            background: rgba(168, 218, 220, 0.1);
-            width: 2.8rem;
-            height: 2.8rem;
+            background: rgba(0, 53, 102, 0.5);
+            width: 2.8rem; height: 2.8rem;
             border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid var(--mint);
+            display: flex; align-items: center; justify-content: center;
+            border: 1px solid var(--gold);
             transition: var(--transition);
         }
-        .social-links a:hover { background: var(--red); transform: translateY(-3px); border-color: var(--red); }
+        .social-links a:hover { background: var(--gold); transform: translateY(-3px) scale(1.1); border-color: var(--gold); color: var(--bg-dark); }
         .footer-bottom {
-            border-top: 1px solid var(--ocean);
+            border-top: 1px solid var(--accent-blue);
             padding-top: 2rem;
             text-align: center;
             display: flex;
             justify-content: center;
             gap: 0.5rem;
             flex-wrap: wrap;
-            color: var(--mint);
+            color: rgba(255, 255, 255, 0.6);
         }
         .copy-badge {
-            background: var(--red);
-            color: white;
+            background: var(--gold);
+            color: var(--bg-dark);
             border-radius: 40px;
             padding: 0.2rem 1.2rem;
             font-weight: 600;
@@ -404,8 +424,28 @@
             font-weight: 500;
             display: none;
         }
-        .form-status.success { background: var(--mint); color: var(--deep); display: block; }
-        .form-status.error { background: var(--red); color: white; display: block; }
+        .form-status.success { background: var(--gold); color: var(--bg-dark); display: block; }
+        .form-status.error { background: #e63946; color: white; display: block; }
+        .handles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+        .handle-card {
+            background: rgba(0, 29, 61, 0.8);
+            border: 1px solid var(--accent-blue);
+            border-radius: var(--radius-md);
+            padding: 1.8rem;
+            text-align: center;
+            transition: var(--transition);
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .handle-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-6px);
+            box-shadow: 0 15px 25px -10px rgba(255, 195, 0, 0.2);
+        }
+        .handle-card i { color: var(--gold); width: 2.5rem; height: 2.5rem; margin-bottom: 1rem; }
+        .handle-card h4 { color: var(--gold-light); margin-bottom: 0.5rem; }
+        .handle-card p { font-size: 0.9rem; color: rgba(255, 255, 255, 0.7); }
         @media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 900px) {
             .grid-2, .grid-3, .story-block, .contact-grid, .footer-grid { grid-template-columns: 1fr; }
@@ -413,14 +453,13 @@
                 display: none;
                 flex-direction: column;
                 position: absolute;
-                top: 100%;
-                left: 0;
+                top: 100%; left: 0;
                 width: 100%;
-                background: var(--light);
+                background: var(--bg-dark);
                 padding: 2rem;
-                border-bottom: 4px solid var(--red);
+                border-bottom: 4px solid var(--gold);
                 gap: 1rem;
-                box-shadow: 0 20px 30px rgba(0,0,0,0.1);
+                box-shadow: 0 20px 30px rgba(0,0,0,0.5);
             }
             .nav-list.active { display: flex; }
             .mobile-menu-btn { display: block; }
@@ -431,13 +470,14 @@
     </style>
 </head>
 <body>
+    <div id="canvas-container"></div>
     <div class="bg-grid"></div>
     <div class="bg-abstract"></div>
 
     <header class="header">
         <div class="container">
             <div class="header-content">
-                <a href="#home" class="logo">TECHWITHADV</a>
+                <a href="#home" class="logo" id="logo3d">TECHWITHADV</a>
                 <nav>
                     <ul class="nav-list" id="navList">
                         <li><a href="#home" class="nav-link active">Home</a></li>
@@ -447,6 +487,7 @@
                         <li><a href="#founder" class="nav-link">Aadhavan & Co</a></li>
                         <li><a href="#projects" class="nav-link">Projects</a></li>
                         <li><a href="#insights" class="nav-link">Insights</a></li>
+                        <li><a href="#handles" class="nav-link">Handles</a></li>
                         <li><a href="#contact" class="nav-link">Contact</a></li>
                     </ul>
                     <button class="mobile-menu-btn" id="mobileMenuBtn">
@@ -460,15 +501,15 @@
     <main>
         <section id="home" class="page-section" style="padding-top: 3rem;">
             <div class="container">
-                <div class="page-header">
+                <div class="page-header" data-aos="fade-up">
                     <h2>build · scale · <span>innovate</span></h2>
                     <p>skillerstech is a full-stack technology startup. We combine AI, cloud, logistics, and compelling copy to turn ambitious ideas into market-leading products.</p>
                     <div style="margin-top: 2.5rem; display: flex; gap: 1rem; justify-content: center;">
                         <a href="#contact" class="btn">Start a project <i data-lucide="arrow-right"></i></a>
-                        <a href="#services" class="btn" style="background: transparent; color: var(--red); border: 2px solid var(--red); box-shadow: none;">Explore</a>
+                        <a href="#services" class="btn btn-outline">Explore</a>
                     </div>
                 </div>
-                <div class="stat-grid" style="max-width: 900px; margin: 3rem auto 0;">
+                <div class="stat-grid" style="max-width: 900px; margin: 3rem auto 0;" data-aos="fade-up" data-aos-delay="100">
                     <div class="stat-item"><span class="stat-number">50+</span> <p>projects delivered</p></div>
                     <div class="stat-item"><span class="stat-number">100%</span> <p>client retention</p></div>
                     <div class="stat-item"><span class="stat-number">24/7</span> <p>support</p></div>
@@ -477,18 +518,18 @@
             </div>
         </section>
 
-        <section id="about" class="page-section" style="background: rgba(168, 218, 220, 0.1);">
+        <section id="about" class="page-section" style="background: rgba(0, 53, 102, 0.1);">
             <div class="container">
-                <h2 class="section-title">About us</h2>
-                <div class="story-block">
+                <h2 class="section-title" data-aos="fade-right">About us</h2>
+                <div class="story-block" data-aos="fade-up">
                     <div>
-                        <h3 style="font-size: 2rem; margin-bottom: 1.5rem;">From a garage to global impact</h3>
+                        <h3 style="font-size: 2rem; margin-bottom: 1.5rem; color: var(--gold-light);">From a garage to global impact</h3>
                         <p style="margin-bottom: 1rem;">Founded in 2022, skillerstech started as a two‑person collective obsessed with logistics and AI. Today we're a remote‑first startup with talent across three continents, serving clients from San Francisco to Singapore.</p>
                         <p>We don't just write code — we write copy that converts, design systems that scale, and strategies that future‑proof. Our name stands for skill + ers (the people) + technology. Every client gets a dedicated team of engineers, creatives, and consultants.</p>
-                        <p><strong style="color: var(--red);">Our core belief:</strong> technology must be human. That's why we embed copywriters from day one — so your product speaks human, not just machine.</p>
+                        <p><strong style="color: var(--gold);">Our core belief:</strong> technology must be human. That's why we embed copywriters from day one — so your product speaks human, not just machine.</p>
                     </div>
                     <div>
-                        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="team collaboration" style="width:100%; border-radius:2rem; border:4px solid var(--mint);">
+                        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="team collaboration" style="width:100%; border-radius:2rem; border:4px solid var(--accent-blue); transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
                     </div>
                 </div>
             </div>
@@ -496,114 +537,147 @@
 
         <section id="services" class="page-section">
             <div class="container">
-                <h2 class="section-title">What we build</h2>
+                <h2 class="section-title" data-aos="fade-right">What we build</h2>
                 <div class="grid-3">
-                    <div class="card"><div class="card-icon"><i data-lucide="code"></i></div><h3>Web & App Dev</h3><p>React, Node, Flutter, Swift — fast, accessible, and scalable.</p><div><span class="feature-tag">PWA</span><span class="feature-tag">e‑commerce</span><span class="feature-tag">dashboard</span></div></div>
-                    <div class="card"><div class="card-icon"><i data-lucide="cpu"></i></div><h3>AI & Machine Learning</h3><p>Predictive models, computer vision, custom LLM fine‑tuning.</p><div><span class="feature-tag">NLP</span><span class="feature-tag">forecasting</span><span class="feature-tag">chatbots</span></div></div>
-                    <div class="card"><div class="card-icon"><i data-lucide="cloud"></i></div><h3>Cloud & DevOps</h3><p>AWS, Azure, GCP — infrastructure as code, CI/CD, serverless.</p><div><span class="feature-tag">Kubernetes</span><span class="feature-tag">Terraform</span></div></div>
-                    <div class="card"><div class="card-icon"><i data-lucide="truck"></i></div><h3>Smart Logistics</h3><p>Real‑time tracking, route optimization, warehouse automation.</p><div><span class="feature-tag">IoT</span><span class="feature-tag">analytics</span></div></div>
-                    <div class="card"><div class="card-icon"><i data-lucide="pen-tool"></i></div><h3>Copywriting & Content</h3><p>Tech‑savvy copy that sounds human. Whitepapers, landing pages, RFP.</p><div><span class="feature-tag">SEO</span><span class="feature-tag">technical</span><span class="feature-tag">UX writing</span></div></div>
-                    <div class="card"><div class="card-icon"><i data-lucide="briefcase"></i></div><h3>Business Consulting</h3><p>Digital transformation, innovation sprints, go‑to‑market strategy.</p><div><span class="feature-tag">agile</span><span class="feature-tag">MVP</span><span class="feature-tag">scale‑up</span></div></div>
+                    <div class="card" data-aos="flip-left" data-aos-delay="100"><div class="card-icon"><i data-lucide="code"></i></div><h3>Web & App Dev</h3><p>React, Node, Flutter, Swift — fast, accessible, and scalable.</p><div><span class="feature-tag">PWA</span><span class="feature-tag">e‑commerce</span><span class="feature-tag">dashboard</span></div></div>
+                    <div class="card" data-aos="flip-left" data-aos-delay="200"><div class="card-icon"><i data-lucide="cpu"></i></div><h3>AI & Machine Learning</h3><p>Predictive models, computer vision, custom LLM fine‑tuning.</p><div><span class="feature-tag">NLP</span><span class="feature-tag">forecasting</span><span class="feature-tag">chatbots</span></div></div>
+                    <div class="card" data-aos="flip-left" data-aos-delay="300"><div class="card-icon"><i data-lucide="cloud"></i></div><h3>Cloud & DevOps</h3><p>AWS, Azure, GCP — infrastructure as code, CI/CD, serverless.</p><div><span class="feature-tag">Kubernetes</span><span class="feature-tag">Terraform</span></div></div>
+                    <div class="card" data-aos="flip-left" data-aos-delay="100"><div class="card-icon"><i data-lucide="truck"></i></div><h3>Smart Logistics</h3><p>Real‑time tracking, route optimization, warehouse automation.</p><div><span class="feature-tag">IoT</span><span class="feature-tag">analytics</span></div></div>
+                    <div class="card" data-aos="flip-left" data-aos-delay="200"><div class="card-icon"><i data-lucide="pen-tool"></i></div><h3>Copywriting & Content</h3><p>Tech‑savvy copy that sounds human. Whitepapers, landing pages, RFP.</p><div><span class="feature-tag">SEO</span><span class="feature-tag">technical</span><span class="feature-tag">UX writing</span></div></div>
+                    <div class="card" data-aos="flip-left" data-aos-delay="300"><div class="card-icon"><i data-lucide="briefcase"></i></div><h3>Business Consulting</h3><p>Digital transformation, innovation sprints, go‑to‑market strategy.</p><div><span class="feature-tag">agile</span><span class="feature-tag">MVP</span><span class="feature-tag">scale‑up</span></div></div>
                 </div>
             </div>
         </section>
 
-        <section id="process" class="page-section" style="background: rgba(69, 123, 157, 0.05);">
+        <section id="process" class="page-section" style="background: rgba(0, 53, 102, 0.05);">
             <div class="container">
-                <h2 class="section-title">How we work</h2>
+                <h2 class="section-title" data-aos="fade-right">How we work</h2>
                 <div class="process-steps">
-                    <div class="step"><span class="step-num">1</span><h4>Discover</h4><p>User research, market audit, copy strategy</p></div>
-                    <div class="step"><span class="step-num">2</span><h4>Prototype</h4><p>Interactive mock + core copy</p></div>
-                    <div class="step"><span class="step-num">3</span><h4>Build & write</h4><p>Agile dev + content creation</p></div>
-                    <div class="step"><span class="step-num">4</span><h4>Launch & optimize</h4><p>SEO, performance, iteration</p></div>
+                    <div class="step" data-aos="zoom-in" data-aos-delay="100"><span class="step-num">1</span><h4>Discover</h4><p>User research, market audit, copy strategy</p></div>
+                    <div class="step" data-aos="zoom-in" data-aos-delay="200"><span class="step-num">2</span><h4>Prototype</h4><p>Interactive mock + core copy</p></div>
+                    <div class="step" data-aos="zoom-in" data-aos-delay="300"><span class="step-num">3</span><h4>Build & write</h4><p>Agile dev + content creation</p></div>
+                    <div class="step" data-aos="zoom-in" data-aos-delay="400"><span class="step-num">4</span><h4>Launch & optimize</h4><p>SEO, performance, iteration</p></div>
                 </div>
             </div>
         </section>
 
         <section id="founder" class="page-section">
             <div class="container">
-                <div class="founder-section">
+                <div class="founder-section" data-aos="zoom-in">
                     <h2 class="founder-name">Aadhavan & Co</h2>
                     <p class="founder-tagline">Visionary leadership meets technical excellence. Founded by Aadhavan R. — full-stack architect, AI enthusiast, and product strategist.</p>
                     <div style="margin-top: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem;">
-                        <div><span class="feature-tag" style="background: var(--red); color:white;">10+ years experience</span></div>
-                        <div><span class="feature-tag" style="background: var(--red); color:white;">50+ shipped products</span></div>
-                        <div><span class="feature-tag" style="background: var(--red); color:white;">Global client base</span></div>
+                        <div><span class="feature-tag" style="background: var(--gold); color:var(--bg-dark); border-color: var(--gold);">1+ year experience</span></div>
+                        <div><span class="feature-tag" style="background: var(--gold); color:var(--bg-dark); border-color: var(--gold);">50+ shipped products</span></div>
+                        <div><span class="feature-tag" style="background: var(--gold); color:var(--bg-dark); border-color: var(--gold);">Global client base</span></div>
                     </div>
                     <p style="margin-top: 1.8rem;">We're a tight-knit collective of engineers, designers, and wordsmiths — led by Aadhavan — dedicated to turning bold concepts into digital reality.</p>
                 </div>
             </div>
         </section>
 
-        <section id="projects" class="page-section" style="background: rgba(69, 123, 157, 0.05);">
+        <!-- PROJECTS: HRMS, CRM, Course Platform highlighted -->
+        <section id="projects" class="page-section" style="background: rgba(0, 53, 102, 0.05);">
             <div class="container">
-                <h2 class="section-title">Featured builds</h2>
+                <h2 class="section-title" data-aos="fade-right">Featured builds</h2>
                 <div class="grid-3">
-                    <a href="https://project-hosting-eight.vercel.app/" target="_blank" class="project-card">
-                        <div class="project-img"><i data-lucide="globe" size="48"></i></div>
+                    <a href="https://client-rust-two-13.vercel.app/" target="_blank" class="project-card" data-aos="fade-up" data-aos-delay="100">
+                        <div class="project-img"><i data-lucide="users" size="48"></i></div>
                         <div class="project-content">
-                            <span class="project-tag">Full‑stack platform</span>
-                            <h3>Project Horizon</h3>
-                            <p>Scalable web ecosystem with realtime analytics & AI recommendations → click to explore live demo.</p>
+                            <span class="project-tag">HRMS · SaaS</span>
+                            <h3>HRMS Platform</h3>
+                            <p>Complete human resource management system with employee tracking, payroll, and analytics.</p>
                         </div>
                     </a>
-                    <a href="https://project-hosting-eight.vercel.app/" target="_blank" class="project-card">
+                    <a href="https://html-crm-delta.vercel.app/dashboard.html" target="_blank" class="project-card" data-aos="fade-up" data-aos-delay="200">
                         <div class="project-img"><i data-lucide="layout-dashboard" size="48"></i></div>
                         <div class="project-content">
-                            <span class="project-tag">SaaS · AI</span>
-                            <h3>Logistics Intelligence</h3>
-                            <p>Predictive routing dashboard that reduced delivery times by 27% — interactive preview.</p>
+                            <span class="project-tag">CRM · SaaS</span>
+                            <h3>CRM Dashboard</h3>
+                            <p>Customer relationship management with lead tracking, pipeline visualization, and reporting.</p>
                         </div>
                     </a>
-                    <a href="https://project-hosting-eight.vercel.app/" target="_blank" class="project-card">
-                        <div class="project-img"><i data-lucide="smartphone" size="48"></i></div>
+                    <a href="https://skill-tech-course.vercel.app/" target="_blank" class="project-card" data-aos="fade-up" data-aos-delay="300">
+                        <div class="project-img"><i data-lucide="graduation-cap" size="48"></i></div>
                         <div class="project-content">
-                            <span class="project-tag">Mobile + Web</span>
-                            <h3>CopyCanvas</h3>
-                            <p>AI‑powered copywriting assistant for startups. Try the live interface.</p>
+                            <span class="project-tag">EdTech · Platform</span>
+                            <h3>Course Platform</h3>
+                            <p>Modern learning management system with video lessons, quizzes, and progress tracking.</p>
                         </div>
                     </a>
                 </div>
             </div>
         </section>
 
-        <section id="insights" class="page-section" style="background: rgba(168, 218, 220, 0.1);">
+        <!-- INSIGHTS: Uber Engineering and Netflix Research -->
+        <section id="insights" class="page-section" style="background: rgba(0, 53, 102, 0.1);">
             <div class="container">
-                <h2 class="section-title">Latest insights</h2>
-                <div class="grid-3">
-                    <a href="https://aadhavtech.substack.com/p/sdlc" target="_blank" class="blog-card">
-                        <div class="blog-img"><i data-lucide="book-open" size="48"></i></div>
+                <h2 class="section-title" data-aos="fade-right">Latest insights</h2>
+                <div class="grid-2">
+                    <a href="https://www.uber.com/in/en/blog/engineering/" target="_blank" class="blog-card" data-aos="fade-up" data-aos-delay="100">
+                        <div class="blog-img"><i data-lucide="truck" size="48"></i></div>
                         <div class="blog-content">
-                            <span class="blog-meta">SDLC · 6 min read</span>
-                            <h4>Mastering the Software Development Life Cycle</h4>
-                            <p>A deep dive into modern SDLC best practices, agile methodologies, and how we ship quality code at skillerstech.</p>
+                            <span class="blog-meta">Engineering Blog</span>
+                            <h4>Uber Engineering</h4>
+                            <p>Deep dives into Uber's technical architecture, real-time systems, and data infrastructure.</p>
                         </div>
                     </a>
-                    <div class="blog-card">
-                        <div class="blog-img"><i data-lucide="pen-tool" size="48"></i></div>
+                    <a href="https://research.netflix.com/archive" target="_blank" class="blog-card" data-aos="fade-up" data-aos-delay="200">
+                        <div class="blog-img"><i data-lucide="film" size="48"></i></div>
                         <div class="blog-content">
-                            <span class="blog-meta">Copywriting · 4 min</span>
-                            <h4>Copy that converts for B2B tech</h4>
-                            <p>3 high‑performing case studies from our portfolio.</p>
+                            <span class="blog-meta">Research Archive</span>
+                            <h4>Netflix Research</h4>
+                            <p>Publications and research from Netflix's engineering and data science teams.</p>
                         </div>
-                    </div>
-                    <div class="blog-card">
-                        <div class="blog-img"><i data-lucide="cloud" size="48"></i></div>
-                        <div class="blog-content">
-                            <span class="blog-meta">DevOps · 6 min</span>
-                            <h4>Serverless vs. containers</h4>
-                            <p>Choosing the right cloud architecture for scale.</p>
-                        </div>
-                    </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- HANDLES SECTION (including Topmate) -->
+        <section id="handles" class="page-section" style="background: rgba(0, 53, 102, 0.05);">
+            <div class="container">
+                <h2 class="section-title" data-aos="fade-right">Handles & Accounts</h2>
+                <div class="handles-grid" data-aos="fade-up">
+                    <a href="https://builder.aws.com/community/@aadhavan1" target="_blank" class="handle-card">
+                        <i data-lucide="cloud"></i>
+                        <h4>AWS Builder</h4>
+                        <p>@aadhavan1 · Cloud architecture & community</p>
+                    </a>
+                    <a href="https://substack.com/@aadhavtech?utm_source=share&utm_medium=android&r=5x3044" target="_blank" class="handle-card">
+                        <i data-lucide="newspaper"></i>
+                        <h4>Substack</h4>
+                        <p>@aadhavtech · Tech insights newsletter</p>
+                    </a>
+                    <a href="https://github.com/ADVTECH-dev876" target="_blank" class="handle-card">
+                        <i data-lucide="github"></i>
+                        <h4>GitHub</h4>
+                        <p>ADVTECH-dev876 · Open source & projects</p>
+                    </a>
+                    <a href="https://youtube.com/@tech_with_adv?si=59JgBVEp6YrKehga" target="_blank" class="handle-card">
+                        <i data-lucide="youtube"></i>
+                        <h4>YouTube</h4>
+                        <p>@tech_with_adv · Tech tutorials & demos</p>
+                    </a>
+                    <a href="https://www.linkedin.com/in/aadhavan-r-3a2b00257" target="_blank" class="handle-card">
+                        <i data-lucide="linkedin"></i>
+                        <h4>LinkedIn</h4>
+                        <p>Aadhavan R · Professional network</p>
+                    </a>
+                    <a href="https://topmate.io/aadhavanr" target="_blank" class="handle-card">
+                        <i data-lucide="calendar"></i>
+                        <h4>Topmate</h4>
+                        <p>SaaS Consultant · Book a session</p>
+                    </a>
                 </div>
             </div>
         </section>
 
         <section id="contact" class="page-section">
             <div class="container">
-                <h2 class="section-title">Let's talk</h2>
+                <h2 class="section-title" data-aos="fade-right">Let's talk</h2>
                 <div class="contact-grid">
-                    <div class="form-card">
+                    <div class="form-card" data-aos="fade-right">
                         <form id="contactForm" action="https://formspree.io/f/xzdjrdnl" method="POST">
                             <div class="input-group">
                                 <input type="text" name="name" placeholder="Your name" required>
@@ -618,15 +692,17 @@
                             <div id="formStatus" class="form-status"></div>
                         </form>
                     </div>
-                    <div class="info-card">
+                    <div class="info-card" data-aos="fade-left">
                         <div class="info-item"><div class="info-icon"><i data-lucide="phone"></i></div><div><h4>Phone</h4><p>+91 84899 20988</p></div></div>
                         <div class="info-item"><div class="info-icon"><i data-lucide="mail"></i></div><div><h4>Email</h4><p>aadthiyaa@gmail.com</p></div></div>
-                        <div class="info-item"><div class="info-icon"><i data-lucide="user"></i></div><div><h4>Admin</h4><p><a href="https://porfolio-mu-topaz.vercel.app/" target="_blank" style="color: var(--red);">View portfolio</a></p></div></div>
+                        <div class="info-item"><div class="info-icon"><i data-lucide="user"></i></div><div><h4>Admin</h4><p><a href="https://porfolio-mu-topaz.vercel.app/" target="_blank" style="color: var(--gold);">View portfolio</a></p></div></div>
                         <div class="social-links" style="justify-content: flex-start;">
                             <a href="https://github.com/ADVTECH-dev876" target="_blank"><i data-lucide="github"></i></a>
                             <a href="https://www.linkedin.com/in/aadhavan-r-3a2b00257" target="_blank"><i data-lucide="linkedin"></i></a>
                             <a href="https://substack.com/@aadhavtech" target="_blank"><i data-lucide="newspaper"></i></a>
-                            <a href="https://www.youtube.com/@tech_sys-t5f" target="_blank"><i data-lucide="youtube"></i></a>
+                            <a href="https://youtube.com/@tech_with_adv?si=59JgBVEp6YrKehga" target="_blank"><i data-lucide="youtube"></i></a>
+                            <a href="https://builder.aws.com/community/@aadhavan1" target="_blank"><i data-lucide="cloud"></i></a>
+                            <a href="https://topmate.io/aadhavanr" target="_blank"><i data-lucide="calendar"></i></a>
                         </div>
                     </div>
                 </div>
@@ -637,19 +713,21 @@
     <footer class="footer">
         <div class="container">
             <div class="footer-grid">
-                <div><h3 style="color: var(--red);">skillerstech</h3><p>Where technology meets compelling copy. We build startups' unseen backbone.</p></div>
+                <div><h3 style="color: var(--gold);">skillerstech</h3><p>Where technology meets compelling copy. We build startups' unseen backbone.</p></div>
                 <div><h4>Navigate</h4><p><a href="#services">Services</a></p><p><a href="#process">Process</a></p><p><a href="#founder">Aadhavan & Co</a></p><p><a href="#projects">Projects</a></p></div>
-                <div><h4>Resources</h4><p><a href="#insights">Blog</a></p><p><a href="#">Documentation</a></p><p><a href="#">Case studies</a></p></div>
+                <div><h4>Resources</h4><p><a href="#insights">Insights</a></p><p><a href="#handles">Handles</a></p><p><a href="#">Case studies</a></p></div>
                 <div><h4>Legal</h4><p><a href="#">Privacy</a></p><p><a href="#">Terms</a></p><p><a href="#">Imprint</a></p></div>
             </div>
             <div class="footer-bottom">
-                <span class="copy-badge">©</span> <span>2025 skillerstech — crafted with <i data-lucide="heart" style="color: var(--red); width:1rem; display: inline;"></i> and <i data-lucide="pen-tool" style="display: inline; width:1rem;"></i> — all rights reserved.</span>
+                <span class="copy-badge">©</span> <span>2025 skillerstech — crafted with <i data-lucide="heart" style="color: var(--gold); width:1rem; display: inline;"></i> and <i data-lucide="pen-tool" style="display: inline; width:1rem; color: var(--gold);"></i> — all rights reserved.</span>
             </div>
         </div>
     </footer>
 
     <script>
         lucide.createIcons();
+        AOS.init({ duration: 800, once: true, offset: 100 });
+
         const mobileBtn = document.getElementById('mobileMenuBtn');
         const navList = document.getElementById('navList');
         mobileBtn.addEventListener('click', (e) => {
@@ -659,6 +737,7 @@
             icon.setAttribute('data-lucide', navList.classList.contains('active') ? 'x' : 'menu');
             lucide.createIcons();
         });
+
         const sections = document.querySelectorAll('section[id]');
         const navLinks = document.querySelectorAll('.nav-link');
         function setActiveLink() {
@@ -678,16 +757,14 @@
             });
         }
         window.addEventListener('scroll', setActiveLink);
+
         navLinks.forEach(link => {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
                 const targetId = link.getAttribute('href').substring(1);
                 const targetSection = document.getElementById(targetId);
                 if (targetSection) {
-                    window.scrollTo({
-                        top: targetSection.offsetTop - 80,
-                        behavior: 'smooth'
-                    });
+                    window.scrollTo({ top: targetSection.offsetTop - 80, behavior: 'smooth' });
                 }
                 if (navList.classList.contains('active')) {
                     navList.classList.remove('active');
@@ -697,6 +774,7 @@
                 }
             });
         });
+
         const contactForm = document.getElementById('contactForm');
         if (contactForm) {
             contactForm.addEventListener('submit', async (e) => {
@@ -724,6 +802,65 @@
                 }
             });
         }
+
+        // THREE.JS 3D BACKGROUND
+        (function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            scene.background = null;
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 800;
+            const posArray = new Float32Array(particlesCount * 3);
+            for (let i = 0; i < particlesCount * 3; i++) posArray[i] = (Math.random() - 0.5) * 100;
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.25, color: 0xffc300, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending
+            });
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            const particlesGeometry2 = new THREE.BufferGeometry();
+            const posArray2 = new Float32Array(400 * 3);
+            for (let i = 0; i < 400 * 3; i++) posArray2[i] = (Math.random() - 0.5) * 120;
+            particlesGeometry2.setAttribute('position', new THREE.BufferAttribute(posArray2, 3));
+            const particlesMaterial2 = new THREE.PointsMaterial({
+                size: 0.4, color: 0x003566, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending
+            });
+            const particlesMesh2 = new THREE.Points(particlesGeometry2, particlesMaterial2);
+            scene.add(particlesMesh2);
+
+            let mouseX = 0, mouseY = 0;
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+                mouseY = (event.clientY / window.innerHeight) * 2 - 1;
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                particlesMesh.rotation.y += 0.0002;
+                particlesMesh.rotation.x += 0.0001;
+                particlesMesh2.rotation.y -= 0.0003;
+                particlesMesh2.rotation.x -= 0.00015;
+                camera.position.x += (mouseX * 2 - camera.position.x) * 0.02;
+                camera.position.y += (-mouseY * 2 - camera.position.y) * 0.02;
+                camera.lookAt(scene.position);
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        })();
     </script>
 </body>
 </html>
